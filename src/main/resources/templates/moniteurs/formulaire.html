@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${estModification} ? 'Modifier un moniteur' : 'Nouveau moniteur')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <section class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-4"
+                        th:text="${estModification} ? 'Modifier un moniteur' : 'Nouveau moniteur'">
+                        Nouveau moniteur
+                    </h1>
+
+                    <div class="alert alert-danger" role="alert" th:if="${erreur}" th:text="${erreur}"></div>
+
+                    <form method="post" th:object="${moniteurForm}"
+                          th:action="${estModification} ? @{/moniteurs/{id}/modifier(id=${moniteurId})} : @{/moniteurs/enregistrer}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                        <div class="mb-3">
+                            <label for="nom" class="form-label">Nom</label>
+                            <input id="nom" type="text" class="form-control" th:field="*{nom}"
+                                   maxlength="100" required>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('nom')}"
+                                 th:errors="*{nom}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="prenom" class="form-label">Prénom</label>
+                            <input id="prenom" type="text" class="form-control" th:field="*{prenom}"
+                                   maxlength="100" required>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('prenom')}"
+                                 th:errors="*{prenom}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="telephone" class="form-label">Téléphone</label>
+                            <input id="telephone" type="text" class="form-control" th:field="*{telephone}"
+                                   maxlength="30" required>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('telephone')}"
+                                 th:errors="*{telephone}"></div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input id="actif" type="checkbox" class="form-check-input" th:field="*{actif}">
+                            <label for="actif" class="form-check-label">Moniteur actif</label>
+                        </div>
+
+                        <fieldset class="border rounded p-3 mb-4" th:if="${!estModification}">
+                            <legend class="float-none w-auto px-2 fs-6">Compte de connexion (facultatif)</legend>
+                            <div class="mb-3">
+                                <label for="emailConnexion" class="form-label">Adresse e-mail</label>
+                                <input id="emailConnexion" type="email" class="form-control"
+                                       th:field="*{emailConnexion}" maxlength="254">
+                                <div class="invalid-feedback d-block"
+                                     th:if="${#fields.hasErrors('emailConnexion')}"
+                                     th:errors="*{emailConnexion}"></div>
+                            </div>
+                            <div>
+                                <label for="motDePasse" class="form-label">Mot de passe (8 caractères minimum)</label>
+                                <input id="motDePasse" type="password" class="form-control"
+                                       th:field="*{motDePasse}" minlength="8" autocomplete="new-password">
+                                <div class="invalid-feedback d-block"
+                                     th:if="${#fields.hasErrors('motDePasse')}"
+                                     th:errors="*{motDePasse}"></div>
+                            </div>
+                        </fieldset>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"
+                                    th:text="${estModification} ? 'Enregistrer les modifications' : 'Créer le moniteur'">
+                                Enregistrer
+                            </button>
+                            <a class="btn btn-outline-secondary" th:href="@{/moniteurs}">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>
