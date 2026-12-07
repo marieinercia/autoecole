@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${estModification} ? 'Modifier un paiement' : 'Nouveau paiement')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <section class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-4"
+                        th:text="${estModification} ? 'Modifier un paiement' : 'Enregistrer un paiement'">
+                        Enregistrer un paiement
+                    </h1>
+
+                    <div class="alert alert-danger" role="alert" th:if="${erreur}" th:text="${erreur}"></div>
+
+                    <form method="post" th:action="@{/paiements/enregistrer}" th:object="${paiementForm}">
+                        <input type="hidden" th:field="*{id}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                        <div class="mb-3">
+                            <label for="candidatId" class="form-label">Candidat</label>
+                            <select id="candidatId" class="form-select" th:field="*{candidatId}" required>
+                                <option value="">Choisir un candidat</option>
+                                <option th:each="candidat : ${candidats}" th:value="${candidat.id}"
+                                        th:text="${candidat.numeroDossier + ' - ' + candidat.prenom + ' ' + candidat.nom}">
+                                    DOS-2026-0001 - Prénom Nom
+                                </option>
+                            </select>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('candidatId')}"
+                                 th:errors="*{candidatId}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="montant" class="form-label">Montant</label>
+                            <div class="input-group">
+                                <input id="montant" type="number" class="form-control"
+                                       th:field="*{montant}" min="0.01" step="0.01" required>
+                            </div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('montant')}"
+                                 th:errors="*{montant}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="datePaiement" class="form-label">Date et heure</label>
+                            <input id="datePaiement" type="datetime-local" class="form-control"
+                                   th:field="*{datePaiement}" required>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('datePaiement')}"
+                                 th:errors="*{datePaiement}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="mode" class="form-label">Mode de paiement</label>
+                            <input id="mode" type="text" class="form-control" th:field="*{mode}"
+                                   maxlength="50" placeholder="Espèces, virement, mobile money..." required>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('mode')}"
+                                 th:errors="*{mode}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="numeroRecu" class="form-label">Numéro de reçu</label>
+                            <input id="numeroRecu" type="text" class="form-control"
+                                   th:field="*{numeroRecu}" maxlength="50">
+                            <div class="form-text" th:if="${!estModification}">
+                                Laissez ce champ vide pour générer un numéro automatiquement.
+                            </div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('numeroRecu')}"
+                                 th:errors="*{numeroRecu}"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"
+                                    th:text="${estModification} ? 'Enregistrer les modifications' : 'Enregistrer le paiement'">
+                                Enregistrer
+                            </button>
+                            <a class="btn btn-outline-secondary" th:href="@{/paiements}">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

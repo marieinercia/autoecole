@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon espace candidat')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <h1 class="h2 mb-4">Mon espace candidat</h1>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 card-title">Mon dossier</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1">Numéro de dossier :
+                        <strong th:text="${candidat.numeroDossier}">DOS-2026-0001</strong>
+                    </p>
+                    <p class="mb-1">Nom :
+                        <strong th:text="${candidat.prenom + ' ' + candidat.nom}">Prénom Nom</strong>
+                    </p>
+                    <p class="mb-0">Statut :
+                        <strong th:text="${candidat.statut == T(ga.inptic.autoecole.entity.StatutCandidat).EN_ATTENTE
+                            ? 'En attente' : candidat.statut == T(ga.inptic.autoecole.entity.StatutCandidat).INSCRIT
+                            ? 'Inscrit' : candidat.statut == T(ga.inptic.autoecole.entity.StatutCandidat).ADMIS
+                            ? 'Admis' : 'Abandon'}">Inscrit</strong>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-1">Catégorie :
+                        <strong th:text="${candidat.categoriePermis.code + ' - '
+                            + candidat.categoriePermis.libelle}">B - Permis B</strong>
+                    </p>
+                    <p class="mb-0">Formation :
+                        <strong th:text="${#numbers.formatDecimal(candidat.categoriePermis.fraisFormation, 1, 2)
+                            + ' FCFA'}">0,00 FCFA</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body" th:with="progression=${heuresMinimales > 0
+                    ? (heuresEffectuees * 100.0 / heuresMinimales) : 100}">
+                    <h2 class="h5 card-title">Progression de conduite</h2>
+                    <p><strong th:text="${#numbers.formatDecimal(heuresEffectuees, 1, 1)}">0,0</strong>
+                        h effectuées sur <strong th:text="${heuresMinimales}">0</strong> h requises</p>
+                    <div class="progress" role="progressbar" aria-label="Progression des heures de conduite"
+                         th:attr="aria-valuenow=${progression > 100 ? 100 : progression}"
+                         aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" th:style="'width: '
+                            + ${progression > 100 ? 100 : progression} + '%'"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">État des paiements</h2>
+                    <p class="mb-1">Total payé :
+                        <strong th:text="${#numbers.formatDecimal(montantPaye, 1, 2) + ' FCFA'}">0,00 FCFA</strong>
+                    </p>
+                    <p class="mb-0">Reste à payer :
+                        <strong th:text="${#numbers.formatDecimal(resteAPayer, 1, 2) + ' FCFA'}">0,00 FCFA</strong>
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 card-title">Mes leçons de conduite</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Date et heure</th>
+                        <th scope="col">Durée</th>
+                        <th scope="col">Moniteur</th>
+                        <th scope="col">Véhicule</th>
+                        <th scope="col">Statut</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="lecon : ${lecons}">
+                        <td th:text="${#temporals.format(lecon.dateHeureDebut, 'dd/MM/yyyy HH:mm')}">
+                            01/01/2026 09:00
+                        </td>
+                        <td th:text="${lecon.dureeMinutes + ' min'}">60 min</td>
+                        <td th:text="${lecon.moniteur.prenom + ' ' + lecon.moniteur.nom}">Moniteur</td>
+                        <td th:text="${lecon.vehicule.immatriculation}">AA-000-AA</td>
+                        <td th:text="${lecon.statut == T(ga.inptic.autoecole.entity.StatutLecon).PLANIFIEE
+                            ? 'Planifiée' : lecon.statut == T(ga.inptic.autoecole.entity.StatutLecon).EFFECTUEE
+                            ? 'Effectuée' : 'Annulée'}">Planifiée</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(lecons)}">
+                        <td colspan="5" class="text-center text-muted">Aucune leçon enregistrée.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 card-title">Mes paiements</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Reçu</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Montant</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="paiement : ${paiements}">
+                        <td th:text="${#temporals.format(paiement.datePaiement, 'dd/MM/yyyy HH:mm')}">
+                            01/01/2026 09:00
+                        </td>
+                        <td th:text="${paiement.numeroRecu}">REC-2026-0001</td>
+                        <td th:text="${paiement.mode}">Espèces</td>
+                        <td th:text="${#numbers.formatDecimal(paiement.montant, 1, 2) + ' FCFA'}">0,00 FCFA</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(paiements)}">
+                        <td colspan="4" class="text-center text-muted">Aucun paiement enregistré.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 card-title">Mes résultats d'examens</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Résultat</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="examen : ${examens}">
+                        <td th:text="${#temporals.format(examen.dateExamen, 'dd/MM/yyyy')}">01/01/2026</td>
+                        <td th:text="${examen.type == T(ga.inptic.autoecole.entity.TypeExamen).CODE
+                            ? 'Code' : 'Conduite'}">Code</td>
+                        <td th:text="${examen.resultat == T(ga.inptic.autoecole.entity.ResultatExamen).EN_ATTENTE
+                            ? 'En attente' : examen.resultat == T(ga.inptic.autoecole.entity.ResultatExamen).ADMIS
+                            ? 'Admis' : 'Ajourné'}">En attente</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(examens)}">
+                        <td colspan="3" class="text-center text-muted">Aucun examen enregistré.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

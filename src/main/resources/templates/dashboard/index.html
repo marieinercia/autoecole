@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <h1 class="h2 mb-4">Tableau de bord</h1>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Candidats</h2>
+                    <p class="display-6 mb-2" th:text="${nombreCandidats}">0</p>
+                    <ul class="list-unstyled mb-0">
+                        <li>En attente : <strong th:text="${candidatsEnAttente}">0</strong></li>
+                        <li>Inscrits : <strong th:text="${candidatsInscrits}">0</strong></li>
+                        <li>Admis : <strong th:text="${candidatsAdmis}">0</strong></li>
+                        <li>Abandons : <strong th:text="${candidatsAbandon}">0</strong></li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Leçons de conduite</h2>
+                    <p>Planifiées : <strong th:text="${leconsPlanifiees}">0</strong></p>
+                    <p class="mb-0">Effectuées : <strong th:text="${leconsEffectuees}">0</strong></p>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Paiements encaissés</h2>
+                    <p class="display-6 mb-0"
+                       th:text="${#numbers.formatDecimal(totalPaiements, 1, 2)} + ' FCFA'">0,00 FCFA</p>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Réussite aux examens</h2>
+                    <p class="display-6 mb-2"
+                       th:text="${#numbers.formatDecimal(tauxReussite, 1, 1)} + ' %'">0,0 %</p>
+                    <p class="mb-0">Examens admis : <strong th:text="${examensAdmis}">0</strong></p>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Véhicules disponibles</h2>
+                    <p class="display-6 mb-0" th:text="${vehiculesDisponibles}">0</p>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Véhicules en panne</h2>
+                    <p class="display-6 mb-0" th:text="${vehiculesEnPanne}">0</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

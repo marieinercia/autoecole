@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erreur')}"></head>
+<body class="bg-light">
+<main class="container py-5">
+    <section class="card mx-auto shadow-sm text-center" style="max-width: 36rem">
+        <div class="card-body p-5">
+            <p class="display-1 fw-bold text-danger">!</p>
+            <h1 class="h2 mb-3">Une erreur est survenue</h1>
+            <p class="text-muted" th:text="${messageErreur
+                ?: 'Une erreur technique est survenue. Veuillez réessayer ultérieurement.'}">
+                Une erreur est survenue. Veuillez réessayer ultérieurement.
+            </p>
+            <a class="btn btn-primary" th:href="@{/}">Retour à l'accueil</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

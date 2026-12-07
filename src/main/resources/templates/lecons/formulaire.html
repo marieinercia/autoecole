@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${estModification} ? 'Modifier une leçon' : 'Planifier une leçon')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <section class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-4"
+                        th:text="${estModification} ? 'Modifier une leçon' : 'Planifier une leçon'">
+                        Planifier une leçon
+                    </h1>
+
+                    <div class="alert alert-danger" role="alert" th:if="${erreur}" th:text="${erreur}"></div>
+
+                    <form method="post" th:action="@{/lecons/enregistrer}" th:object="${leconForm}">
+                        <input type="hidden" th:field="*{id}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="dateHeureDebut" class="form-label">Date et heure de début</label>
+                                <input id="dateHeureDebut" type="datetime-local" class="form-control"
+                                       th:field="*{dateHeureDebut}" required>
+                                <div class="invalid-feedback d-block"
+                                     th:if="${#fields.hasErrors('dateHeureDebut')}"
+                                     th:errors="*{dateHeureDebut}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="dureeMinutes" class="form-label">Durée (minutes)</label>
+                                <input id="dureeMinutes" type="number" class="form-control"
+                                       th:field="*{dureeMinutes}" min="1" required>
+                                <div class="invalid-feedback d-block"
+                                     th:if="${#fields.hasErrors('dureeMinutes')}"
+                                     th:errors="*{dureeMinutes}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="candidatId" class="form-label">Candidat</label>
+                            <select id="candidatId" class="form-select" th:field="*{candidatId}" required>
+                                <option value="">Choisir un candidat</option>
+                                <option th:each="candidat : ${candidats}" th:value="${candidat.id}"
+                                        th:text="${candidat.numeroDossier + ' - ' + candidat.prenom + ' ' + candidat.nom}">
+                                    DOS-2026-0001 - Prénom Nom
+                                </option>
+                            </select>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('candidatId')}"
+                                 th:errors="*{candidatId}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="moniteurId" class="form-label">Moniteur</label>
+                            <select id="moniteurId" class="form-select" th:field="*{moniteurId}" required>
+                                <option value="">Choisir un moniteur</option>
+                                <option th:each="moniteur : ${moniteurs}" th:value="${moniteur.id}"
+                                        th:text="${moniteur.prenom + ' ' + moniteur.nom +
+                                            (moniteur.actif ? '' : ' (inactif)')}">
+                                    Prénom Nom
+                                </option>
+                            </select>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('moniteurId')}"
+                                 th:errors="*{moniteurId}"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="vehiculeId" class="form-label">Véhicule</label>
+                                <select id="vehiculeId" class="form-select" th:field="*{vehiculeId}" required>
+                                    <option value="">Choisir un véhicule</option>
+                                    <option th:each="vehicule : ${vehicules}" th:value="${vehicule.id}"
+                                            th:text="${vehicule.immatriculation + ' - ' + vehicule.modele +
+                                                ' (' + vehicule.etat + ')'}">
+                                        GA-000-AA - Modèle (DISPONIBLE)
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('vehiculeId')}"
+                                     th:errors="*{vehiculeId}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="statut" class="form-label">Statut</label>
+                                <select id="statut" class="form-select" th:field="*{statut}" required>
+                                    <option th:each="valeur : ${statuts}" th:value="${valeur}"
+                                            th:text="${valeur.name() == 'PLANIFIEE' ? 'Planifiée' :
+                                                (valeur.name() == 'EFFECTUEE' ? 'Effectuée' : 'Annulée')}">
+                                        Planifiée
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('statut')}"
+                                     th:errors="*{statut}"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"
+                                    th:text="${estModification} ? 'Enregistrer les modifications' : 'Planifier la leçon'">
+                                Enregistrer
+                            </button>
+                            <a class="btn btn-outline-secondary" th:href="@{/lecons}">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>
