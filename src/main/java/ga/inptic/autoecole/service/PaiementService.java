@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Locale;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -24,13 +26,23 @@ public class PaiementService {
     private final PaiementRepository paiementRepository;
     private final CandidatRepository candidatRepository;
     private final JournalService journalService;
+    private final BigDecimal pourcentageAcompte;
 
     public PaiementService(PaiementRepository paiementRepository,
             CandidatRepository candidatRepository,
             JournalService journalService) {
+        this(paiementRepository, candidatRepository, journalService, 30);
+    }
+
+    @Autowired
+    public PaiementService(PaiementRepository paiementRepository,
+            CandidatRepository candidatRepository,
+            JournalService journalService,
+            @Value("${autoecole.acompte-pourcentage:30}") int pourcentageAcompte) {
         this.paiementRepository = paiementRepository;
         this.candidatRepository = candidatRepository;
         this.journalService = journalService;
+        this.pourcentageAcompte = new BigDecimal(pourcentageAcompte);
     }
 
     @Transactional(readOnly = true)
@@ -107,6 +119,7 @@ public class PaiementService {
             paiementEnregistre = paiementRepository.save(existant);
         }
 
+        recalculerStatutInscription(candidat);
         journalService.enregistrer((creation ? "Création" : "Modification")
                 + " paiement id=" + paiementEnregistre.getId()
                 + " reçu=" + paiementEnregistre.getNumeroRecu());
@@ -115,9 +128,34 @@ public class PaiementService {
 
     public void supprimer(Long id) {
         Paiement paiement = trouverParId(id);
+        Candidat candidat = paiement.getCandidat();
         paiementRepository.delete(paiement);
+        recalculerStatutInscription(candidat);
         journalService.enregistrer("Suppression paiement id=" + id
                 + " reçu=" + paiement.getNumeroRecu());
+    }
+
+    private void recalculerStatutInscription(Candidat candidat) {
+        if (candidat.getStatut() == ga.inptic.autoecole.entity.StatutCandidat.ADMIS
+                || candidat.getStatut() == ga.inptic.autoecole.entity.StatutCandidat.ABANDON) {
+            return;
+        }
+        BigDecimal total = paiementRepository.sommeParCandidatHorsPaiement(candidat.getId(), null);
+        if (total == null) {
+            total = BigDecimal.ZERO;
+        }
+        BigDecimal acompteMinimum = candidat.getCategoriePermis().getFraisFormation()
+                .multiply(pourcentageAcompte)
+                .divide(new BigDecimal("100"));
+        boolean acompteVerifie = total.compareTo(acompteMinimum) >= 0;
+        ga.inptic.autoecole.entity.StatutCandidat nouveauStatut =
+                acompteVerifie
+                        ? ga.inptic.autoecole.entity.StatutCandidat.INSCRIT
+                        : ga.inptic.autoecole.entity.StatutCandidat.EN_ATTENTE;
+        if (candidat.getStatut() != nouveauStatut) {
+            candidat.setStatut(nouveauStatut);
+            candidatRepository.save(candidat);
+        }
     }
 
     private String genererNumeroRecu() {

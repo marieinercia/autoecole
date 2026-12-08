@@ -1,6 +1,7 @@
 package ga.inptic.autoecole.repository;
 
 import java.util.Optional;
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 import ga.inptic.autoecole.entity.ParticipationCode;
 
 public interface ParticipationCodeRepository extends JpaRepository<ParticipationCode, Long> {
+
+    List<ParticipationCode> findByCandidat_IdOrderBySeanceCode_DateHeureAsc(Long candidatId);
 
     Optional<ParticipationCode> findBySeanceCode_IdAndCandidat_Id(Long seanceCodeId, Long candidatId);
 

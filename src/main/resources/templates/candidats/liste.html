@@ -82,7 +82,8 @@
                             </label>
                             <select class="form-select form-select-sm" name="statut"
                                     th:id="${'statut-' + candidat.id}">
-                                <option th:each="statut : ${statuts}" th:value="${statut}"
+                                <option th:each="statut : ${statuts}" th:if="${statut.name() != 'INSCRIT'}"
+                                        th:value="${statut}"
                                         th:selected="${statut == candidat.statut}"
                                         th:text="${statut.name() == 'EN_ATTENTE' ? 'En attente' :
                                             (statut.name() == 'INSCRIT' ? 'Inscrit' :

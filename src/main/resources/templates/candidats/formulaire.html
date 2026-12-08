@@ -79,7 +79,8 @@
                                 <label for="statut" class="form-label">Statut</label>
                                 <select id="statut" class="form-select" th:field="*{statut}" required>
                                     <option value="">Choisir un statut</option>
-                                    <option th:each="statut : ${statuts}" th:value="${statut}"
+                                    <option th:each="statut : ${statuts}" th:if="${statut.name() != 'INSCRIT'}"
+                                            th:value="${statut}"
                                             th:text="${statut.name() == 'EN_ATTENTE' ? 'En attente' :
                                                 (statut.name() == 'INSCRIT' ? 'Inscrit' :
                                                 (statut.name() == 'ADMIS' ? 'Admis' : 'Abandon'))}">
@@ -105,6 +106,27 @@
                                  th:if="${#fields.hasErrors('categoriePermisId')}"
                                  th:errors="*{categoriePermisId}"></div>
                         </div>
+
+                        <fieldset class="border rounded p-3 mb-4" th:if="${!aUnCompte}">
+                            <legend class="float-none w-auto px-2 fs-6">Compte de connexion du candidat</legend>
+                            <p class="form-text">Ces identifiants permettront au candidat de consulter son dossier.</p>
+                            <div class="mb-3">
+                                <label for="emailConnexion" class="form-label">Adresse e-mail</label>
+                                <input id="emailConnexion" type="email" class="form-control"
+                                       th:field="*{emailConnexion}" maxlength="254" required>
+                                <div class="invalid-feedback d-block"
+                                     th:if="${#fields.hasErrors('emailConnexion')}"
+                                     th:errors="*{emailConnexion}"></div>
+                            </div>
+                            <div>
+                                <label for="motDePasse" class="form-label">Mot de passe (8 caractères minimum)</label>
+                                <input id="motDePasse" type="password" class="form-control"
+                                       th:field="*{motDePasse}" minlength="8" autocomplete="new-password" required>
+                                <div class="invalid-feedback d-block"
+                                     th:if="${#fields.hasErrors('motDePasse')}"
+                                     th:errors="*{motDePasse}"></div>
+                            </div>
+                        </fieldset>
 
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary"

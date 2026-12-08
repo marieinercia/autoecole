@@ -3,8 +3,10 @@ package ga.inptic.autoecole.dto;
 import java.time.LocalDate;
 
 import ga.inptic.autoecole.entity.StatutCandidat;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /** Données du formulaire de création et de modification d'un candidat. */
@@ -37,6 +39,13 @@ public class CandidatForm {
 
     @NotNull(message = "La catégorie de permis est obligatoire.")
     private Long categoriePermisId;
+
+    @Email(message = "L'adresse e-mail de connexion doit être valide.")
+    @Size(max = 254, message = "L'adresse e-mail ne peut pas dépasser 254 caractères.")
+    private String emailConnexion;
+
+    @Pattern(regexp = "^$|^.{8,}$", message = "Le mot de passe doit contenir au moins 8 caractères.")
+    private String motDePasse;
 
     public Long getId() {
         return id;
@@ -108,5 +117,21 @@ public class CandidatForm {
 
     public void setCategoriePermisId(Long categoriePermisId) {
         this.categoriePermisId = categoriePermisId;
+    }
+
+    public String getEmailConnexion() {
+        return emailConnexion;
+    }
+
+    public void setEmailConnexion(String emailConnexion) {
+        this.emailConnexion = emailConnexion;
+    }
+
+    public String getMotDePasse() {
+        return motDePasse;
+    }
+
+    public void setMotDePasse(String motDePasse) {
+        this.motDePasse = motDePasse;
     }
 }

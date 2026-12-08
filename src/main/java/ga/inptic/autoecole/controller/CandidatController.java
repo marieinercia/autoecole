@@ -94,7 +94,9 @@ public class CandidatController {
 
         boolean creation = candidatForm.getId() == null;
         try {
-            candidatService.enregistrer(convertirEnEntite(candidatForm));
+            candidatService.enregistrer(convertirEnEntite(candidatForm),
+                    candidatForm.getEmailConnexion(),
+                    candidatForm.getMotDePasse());
             redirectAttributes.addFlashAttribute("succes",
                     creation ? "Le candidat a été créé." : "Le candidat a été modifié.");
             return "redirect:/candidats";
@@ -134,6 +136,9 @@ public class CandidatController {
         model.addAttribute("categories", categoriePermisRepository.findAll(Sort.by("code")));
         model.addAttribute("statuts", StatutCandidat.values());
         model.addAttribute("estModification", candidatForm.getId() != null);
+        boolean aUnCompte = candidatForm.getId() != null
+                && candidatService.trouverParId(candidatForm.getId()).getUtilisateur() != null;
+        model.addAttribute("aUnCompte", aUnCompte);
     }
 
     private CandidatForm convertirEnFormulaire(Candidat candidat) {

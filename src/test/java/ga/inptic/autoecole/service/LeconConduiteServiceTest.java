@@ -1,7 +1,9 @@
 package ga.inptic.autoecole.service;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -17,6 +19,7 @@ import ga.inptic.autoecole.entity.EtatVehicule;
 import ga.inptic.autoecole.entity.LeconConduite;
 import ga.inptic.autoecole.entity.Moniteur;
 import ga.inptic.autoecole.entity.StatutLecon;
+import ga.inptic.autoecole.entity.Utilisateur;
 import ga.inptic.autoecole.entity.Vehicule;
 import ga.inptic.autoecole.exception.RegleGestionException;
 import ga.inptic.autoecole.repository.CandidatRepository;
@@ -88,6 +91,60 @@ class LeconConduiteServiceTest {
                 .thenReturn(List.of(leconExistante));
 
         assertThrows(RegleGestionException.class, () -> service.enregistrer(nouvelleLecon()));
+
+        verifyNoInteractions(journalService);
+    }
+
+    @Test
+    void refuseDeReplanifierUneLeconAvecUnVehiculeDevenuIndisponible() {
+        LeconConduite existante = new LeconConduite(
+                LocalDateTime.now().toLocalDate().atTime(10, 0),
+                60, StatutLecon.PLANIFIEE, candidat, moniteur, vehicule);
+        existante.setId(5L);
+        when(leconRepository.findById(5L)).thenReturn(Optional.of(existante));
+        vehicule.setEtat(EtatVehicule.EN_ENTRETIEN);
+
+        LeconConduite modification = new LeconConduite(
+                LocalDateTime.now().toLocalDate().atTime(11, 0),
+                60, StatutLecon.PLANIFIEE, candidat, moniteur, vehicule);
+        modification.setId(5L);
+
+        assertThrows(RegleGestionException.class, () -> service.enregistrer(modification));
+
+        verifyNoInteractions(journalService);
+    }
+
+    @Test
+    void unMoniteurPeutValiderSaPropreLecon() {
+        Utilisateur compte = new Utilisateur();
+        compte.setEmail("moniteur@example.com");
+        moniteur.setUtilisateur(compte);
+        LeconConduite lecon = new LeconConduite(
+                LocalDateTime.now().toLocalDate().atTime(10, 0),
+                60, StatutLecon.PLANIFIEE, candidat, moniteur, vehicule);
+        lecon.setId(5L);
+        when(leconRepository.findById(5L)).thenReturn(Optional.of(lecon));
+        when(leconRepository.save(lecon)).thenAnswer(invocation -> invocation.getArgument(0));
+
+        LeconConduite resultat = service.validerPourMoniteur(5L, "MONITEUR@example.com");
+
+        assertEquals(StatutLecon.EFFECTUEE, resultat.getStatut());
+        verify(journalService).enregistrer(org.mockito.ArgumentMatchers.contains("EFFECTUEE"));
+    }
+
+    @Test
+    void unMoniteurNePeutPasValiderLaLeconDUnAutre() {
+        Utilisateur compte = new Utilisateur();
+        compte.setEmail("autre@example.com");
+        moniteur.setUtilisateur(compte);
+        LeconConduite lecon = new LeconConduite(
+                LocalDateTime.now().toLocalDate().atTime(10, 0),
+                60, StatutLecon.PLANIFIEE, candidat, moniteur, vehicule);
+        lecon.setId(5L);
+        when(leconRepository.findById(5L)).thenReturn(Optional.of(lecon));
+
+        assertThrows(RegleGestionException.class,
+                () -> service.validerPourMoniteur(5L, "moniteur@example.com"));
 
         verifyNoInteractions(journalService);
     }

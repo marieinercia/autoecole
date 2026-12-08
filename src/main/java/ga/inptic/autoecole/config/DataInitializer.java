@@ -107,7 +107,7 @@ public class DataInitializer implements CommandLineRunner {
 
         Candidat candidat = new Candidat(numeroDossier, "Candidat", "Démonstration",
                 LocalDate.of(2000, 1, 1), "00000000", LocalDate.now(),
-                StatutCandidat.INSCRIT, categorie, utilisateur);
+                StatutCandidat.EN_ATTENTE, categorie, utilisateur);
         candidatRepository.save(candidat);
     }
 }

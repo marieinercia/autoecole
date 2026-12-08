@@ -63,9 +63,15 @@
                     <p class="mb-1">Total payé :
                         <strong th:text="${#numbers.formatDecimal(montantPaye, 1, 2) + ' FCFA'}">0,00 FCFA</strong>
                     </p>
+                    <p class="mb-1">Premier acompte minimal :
+                        <strong th:text="${#numbers.formatDecimal(acompteMinimal, 1, 2) + ' FCFA'}">0,00 FCFA</strong>
+                    </p>
                     <p class="mb-0">Reste à payer :
                         <strong th:text="${#numbers.formatDecimal(resteAPayer, 1, 2) + ' FCFA'}">0,00 FCFA</strong>
                     </p>
+                    <a class="btn btn-outline-primary mt-3" th:href="@{/candidat/espace/carnet.pdf}">
+                        Télécharger mon carnet PDF
+                    </a>
                 </div>
             </section>
         </div>

@@ -156,6 +156,22 @@ public class LeconConduiteService {
         return leconEnregistree;
     }
 
+    public LeconConduite validerPourMoniteur(Long id, String emailMoniteur) {
+        if (emailMoniteur == null || emailMoniteur.isBlank()) {
+            throw new RegleGestionException("L'adresse e-mail du moniteur est obligatoire");
+        }
+        LeconConduite lecon = trouverParId(id);
+        Moniteur moniteurAffecte = lecon.getMoniteur();
+        if (moniteurAffecte.getUtilisateur() == null
+                || !emailMoniteur.equalsIgnoreCase(moniteurAffecte.getUtilisateur().getEmail())) {
+            throw new RegleGestionException("Vous ne pouvez valider que vos propres leçons");
+        }
+        if (lecon.getStatut() != StatutLecon.PLANIFIEE) {
+            throw new RegleGestionException("Seule une leçon planifiée peut être validée");
+        }
+        return changerStatut(id, StatutLecon.EFFECTUEE);
+    }
+
     public void supprimer(Long id) {
         LeconConduite lecon = trouverParId(id);
         leconConduiteRepository.delete(lecon);
@@ -192,9 +208,8 @@ public class LeconConduiteService {
             throw new RegleGestionException("Le moniteur sélectionné n'est pas actif");
         }
 
-        boolean memeVehicule = existante != null && existante.getVehicule().getId().equals(vehicule.getId());
         if (statut == StatutLecon.PLANIFIEE
-                && vehicule.getEtat() != EtatVehicule.DISPONIBLE && !memeVehicule) {
+                && vehicule.getEtat() != EtatVehicule.DISPONIBLE) {
             throw new RegleGestionException(
                     "Le véhicule doit être disponible pour planifier la leçon");
         }

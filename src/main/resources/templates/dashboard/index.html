@@ -66,6 +66,47 @@
                 </div>
             </section>
         </div>
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Candidats impayés</h2>
+                    <p class="display-6 mb-2" th:text="${candidatsImpayes}">0</p>
+                    <p class="mb-0">Solde total : <strong
+                        th:text="${#numbers.formatDecimal(totalImpaye, 1, 2)} + ' FCFA'">0 FCFA</strong></p>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Candidats par catégorie</h2>
+                    <ul class="list-unstyled mb-0">
+                        <li th:each="statistique : ${candidatsParCategorie}">
+                            <strong th:text="${statistique.code}">B</strong> :
+                            <span th:text="${statistique.nombre}">0</span>
+                        </li>
+                        <li th:if="${#lists.isEmpty(candidatsParCategorie)}" class="text-muted">
+                            Aucune donnée
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Candidats inactifs depuis 30 jours</h2>
+                    <p class="display-6 mb-2" th:text="${#lists.size(candidatsInactifs)}">0</p>
+                    <ul class="list-unstyled mb-0">
+                        <li th:each="candidatInactif : ${candidatsInactifs}">
+                            <span th:text="${candidatInactif.numeroDossier + ' - ' + candidatInactif.prenom + ' ' + candidatInactif.nom}">
+                                DOS-2026-0001
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </div>
     </div>
 </main>
 </body>

@@ -151,6 +151,20 @@ public class LeconConduiteController {
         return "redirect:/lecons";
     }
 
+    @PostMapping("/moniteur/{id}/valider")
+    public String validerPourMoniteur(
+            @PathVariable Long id,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+        try {
+            leconConduiteService.validerPourMoniteur(id, principal.getName());
+            redirectAttributes.addFlashAttribute("succes", "La leçon a été validée comme effectuée.");
+        } catch (RegleGestionException exception) {
+            redirectAttributes.addFlashAttribute("erreur", exception.getMessage());
+        }
+        return "redirect:/lecons/moniteur";
+    }
+
     @PostMapping("/{id}/supprimer")
     public String supprimer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
